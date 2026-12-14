@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>抖音查有效</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  :root {
+    --primary: #7c3aed;
+    --primary-deep: #5b21b6;
+    --primary-light: #ede9fe;
+    --title: #4c1d95;
+    --green: #16a34a;
+    --green-bg: #dcfce7;
+    --text: #1f2937;
+    --text-sub: #6b7280;
+    --card-radius: 22px;
+  }
+
+  html, body { height: 100%; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", "Microsoft YaHei", "Segoe UI", sans-serif;
+    color: var(--text);
+    background-color: #f1ebfc;
+    background-image:
+      repeating-linear-gradient(135deg, rgba(124, 58, 237, 0.045) 0px, rgba(124, 58, 237, 0.045) 1px, transparent 1px, transparent 14px);
+    min-height: 100vh;
+    padding: 28px 20px 40px;
+  }
+
+  .page {
+    max-width: 420px;
+    margin: 0 auto;
+  }
+
+  /* ===== 顶部标题 ===== */
+  .header {
+    text-align: center;
+    margin-bottom: 26px;
+  }
+  .header h1 {
+    font-size: 30px;
+    font-weight: 700;
+    color: var(--title);
+    letter-spacing: 2px;
+  }
+  .title-bar {
+    width: 42px;
+    height: 4px;
+    border-radius: 2px;
+    background: linear-gradient(90deg, #7c3aed, #a78bfa);
+    margin: 14px auto 0;
+  }
+
+  /* ===== 通用卡片 ===== */
+  .card {
+    background: #ffffff;
+    border-radius: var(--card-radius);
+    padding: 26px 24px;
+    box-shadow: 0 10px 30px rgba(91, 33, 182, 0.10), 0 2px 8px rgba(91, 33, 182, 0.06);
+  }
+
+  /* ===== 查询卡片 ===== */
+  .query-card { margin-bottom: 26px; }
+
+  .query-input {
+    width: 100%;
+    height: 58px;
+    border: 1.5px solid #e5e7eb;
+    border-radius: 14px;
+    padding: 0 20px;
+    font-size: 18px;
+    color: var(--text);
+    background: #fafafa;
+    outline: none;
+    transition: border-color .2s, box-shadow .2s, background .2s;
+    font-family: inherit;
+  }
+  .query-input::placeholder { color: #9ca3af; }
+  .query-input:focus {
+    border-color: var(--primary);
+    background: #fff;
+    box-shadow: 0 0 0 4px rgba(124, 58, 237, 0.12);
+  }
+  .query-input.shake {
+    animation: shake .4s ease;
+    border-color: #ef4444;
+  }
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-7px); }
+    75% { transform: translateX(7px); }
+  }
+
+  .query-btn {
+    width: 100%;
+    height: 58px;
+    margin-top: 16px;
+    border: none;
+    border-radius: 14px;
+    background: linear-gradient(135deg, #6d28d9 0%, #8b5cf6 100%);
+    color: #fff;
+    font-size: 19px;
+    font-weight: 600;
+    letter-spacing: 3px;
+    cursor: pointer;
+    font-family: inherit;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    transition: transform .15s, box-shadow .2s, opacity .2s;
+    box-shadow: 0 8px 18px rgba(124, 58, 237, 0.32);
+  }
+  .query-btn:hover { box-shadow: 0 10px 24px rgba(124, 58, 237, 0.42); }
+  .query-btn:active { transform: scale(0.98); }
+  .query-btn:disabled { opacity: .75; cursor: not-allowed; }
+
+  .spinner {
+    width: 20px;
+    height: 20px;
+    animation: spin .9s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* ===== 结果卡片 ===== */
+  .result-card {
+    display: none;
+    animation: fadeUp .45s ease both;
+  }
+  .result-card.show { display: block; }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(14px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .result-tags {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 18px;
+  }
+  .tag {
+    font-size: 14px;
+    font-weight: 600;
+    padding: 5px 14px;
+    border-radius: 999px;
+    line-height: 1.4;
+  }
+  .tag-purple {
+    color: var(--primary);
+    background: var(--primary-light);
+    border: 1px solid #ddd6fe;
+  }
+  .tag-green {
+    color: var(--green);
+    background: var(--green-bg);
+    border: 1px solid #bbf7d0;
+  }
+
+  .account-box {
+    border: 1px solid #ede9fe;
+    background: #faf7ff;
+    border-radius: 16px;
+    padding: 16px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .avatar {
+    width: 62px;
+    height: 62px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    overflow: hidden;
+    box-shadow: 0 4px 10px rgba(0,0,0,.18);
+    background: #1e1b2e;
+  }
+  .avatar svg { display: block; width: 100%; height: 100%; }
+
+  .account-info { flex: 1; min-width: 0; }
+  .account-info .label {
+    display: block;
+    font-size: 13px;
+    color: var(--text-sub);
+    margin-bottom: 4px;
+  }
+  .account-info .douyin-id {
+    display: block;
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .copy-btn {
+    width: 34px;
+    height: 34px;
+    border-radius: 9px;
+    border: 1px solid #ddd6fe;
+    background: #f3efff;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    transition: background .2s;
+    position: relative;
+  }
+  .copy-btn:hover { background: #e9e2ff; }
+  .copy-btn svg { width: 16px; height: 16px; }
+  .copy-tip {
+    position: absolute;
+    bottom: 125%;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #4c1d95;
+    color: #fff;
+    font-size: 12px;
+    padding: 4px 10px;
+    border-radius: 6px;
+    white-space: nowrap;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .2s;
+  }
+  .copy-tip.show { opacity: 1; }
+
+  .status-badge {
+    margin: 20px auto 0;
+    width: fit-content;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    background: var(--green-bg);
+    color: var(--green);
+    font-size: 15px;
+    font-weight: 600;
+    padding: 7px 18px;
+    border-radius: 999px;
+    border: 1px solid #bbf7d0;
+  }
+  .status-badge svg { width: 18px; height: 18px; }
+
+  .stats {
+    margin-top: 20px;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+  }
+  .stat-item {
+    background: #fafafa;
+    border: 1px solid #f0f0f3;
+    border-radius: 14px;
+    padding: 14px 6px;
+    text-align: center;
+  }
+  .stat-item .stat-label {
+    display: block;
+    font-size: 13px;
+    color: var(--text-sub);
+    margin-bottom: 8px;
+  }
+  .stat-item .stat-value {
+    display: block;
+    font-size: 22px;
+    font-weight: 700;
+  }
+  .stat-value.purple { color: var(--primary); }
+  .stat-value.green { color: var(--green); }
+
+  /* ===== 查询时间 ===== */
+  .time-bar {
+    margin-top: 22px;
+    background: rgba(237, 233, 254, 0.7);
+    border: 1px solid #e2d9fb;
+    border-radius: 14px;
+    text-align: center;
+    padding: 14px;
+    font-size: 14px;
+    color: var(--primary);
+    font-weight: 500;
+    display: none;
+  }
+  .time-bar.show { display: block; animation: fadeUp .45s ease both; }
+  .time-bar .time-val { font-weight: 600; margin-left: 4px; }
+
+  .footer-bar {
+    width: 42px;
+    height: 4px;
+    border-radius: 2px;
+    background: linear-gradient(90deg, #7c3aed, #a78bfa);
+    margin: 28px auto 0;
+  }
+
+  @media (max-width: 360px) {
+    body { padding: 20px 14px 32px; }
+    .card { padding: 20px 16px; }
+    .header h1 { font-size: 26px; }
+    .stat-item .stat-value { font-size: 19px; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <!-- ===== 顶部标题 ===== -->
+  <header class="header">
+    <h1>抖音查有效</h1>
+    <div class="title-bar"></div>
+  </header>
+
+  <!-- ===== 查询卡片 ===== -->
+  <section class="card query-card">
+    <input type="text" class="query-input" id="queryInput" value="K52H" placeholder="请输入抖音号" maxlength="40" autocomplete="off">
+    <button class="query-btn" id="queryBtn">
+      <span class="btn-text">立即查询</span>
+    </button>
+  </section>
+
+  <!-- ===== 结果卡片 ===== -->
+  <section class="card result-card" id="resultCard">
+    <div class="result-tags">
+      <span class="tag tag-purple">查询成功</span>
+      <span class="tag tag-green">无风险</span>
+    </div>
+
+    <div class="account-box">
+      <div class="avatar">
+        <svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <defs>
+            <linearGradient id="avBg" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#2a2445"/>
+              <stop offset="1" stop-color="#141221"/>
+            </linearGradient>
+          </defs>
+          <rect width="64" height="64" fill="url(#avBg)"/>
+          <circle cx="32" cy="26" r="11" fill="#cfd8e8"/>
+          <path d="M12 58c2-13 11-19 20-19s18 6 20 19z" fill="#8b95ad"/>
+          <path d="M24 22c1-4 5-7 9-6 3 1 5 3 6 6-2-2-4-2-6-2-3 0-6 1-9 2z" fill="#3a3556"/>
+        </svg>
+      </div>
+      <div class="account-info">
+        <span class="label">抖音号</span>
+        <span class="douyin-id" id="douyinId">K52H</span>
+      </div>
+      <button class="copy-btn" id="copyBtn" aria-label="复制抖音号">
+        <span class="copy-tip" id="copyTip">已复制</span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="#7c3aed" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="9" y="9" width="12" height="12" rx="2.5"/>
+          <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+        </svg>
+      </button>
+    </div>
+
+    <div class="status-badge">
+      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <circle cx="12" cy="12" r="11" fill="#16a34a"/>
+        <path d="M7.5 12.2l3 3 6-6.4" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+      </svg>
+      <span>账号正常</span>
+    </div>
+
+    <div class="stats">
+      <div class="stat-item">
+        <span class="stat-label">粉丝数</span>
+        <span class="stat-value purple" id="fansCount">2403</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-label">有效数</span>
+        <span class="stat-value green" id="validCount">1471</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-label">近期增长</span>
+        <span class="stat-value green" id="recentGrowth">+6</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 查询时间 ===== -->
+  <div class="time-bar" id="timeBar">
+    <span>查询时间：</span><span class="time-val" id="queryTime"></span>
+  </div>
+
+  <div class="footer-bar"></div>
+</div>
+
+<script>
+(function () {
+  var input = document.getElementById('queryInput');
+  var btn = document.getElementById('queryBtn');
+  var btnText = btn.querySelector('.btn-text');
+  var resultCard = document.getElementById('resultCard');
+  var timeBar = document.getElementById('timeBar');
+  var douyinId = document.getElementById('douyinId');
+  var fansEl = document.getElementById('fansCount');
+  var validEl = document.getElementById('validCount');
+  var growthEl = document.getElementById('recentGrowth');
+  var timeEl = document.getElementById('queryTime');
+  var copyBtn = document.getElementById('copyBtn');
+  var copyTip = document.getElementById('copyTip');
+  var loading = false;
+
+  // 字符串稳定哈希
+  function hash(str) {
+    var h = 0;
+    for (var i = 0; i < str.length; i++) {
+      h = (h * 31 + str.charCodeAt(i)) >>> 0;
+    }
+    return h;
+  }
+
+  function pad(n) { return n < 10 ? '0' + n : '' + n; }
+
+  function formatTime(d) {
+    return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()) +
+      ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes()) + ':' + pad(d.getSeconds());
+  }
+
+  function setLoading(isLoading) {
+    loading = isLoading;
+    btn.disabled = isLoading;
+    if (isLoading) {
+      btnText.textContent = '查询中';
+      var spinner = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+      spinner.setAttribute('class', 'spinner');
+      spinner.setAttribute('viewBox', '0 0 24 24');
+      spinner.innerHTML = '<circle cx="12" cy="12" r="9" stroke="rgba(255,255,255,.35)" stroke-width="3" fill="none"/><path d="M21 12a9 9 0 0 0-9-9" stroke="#fff" stroke-width="3" stroke-linecap="round" fill="none"/>';
+      btn.insertBefore(spinner, btnText);
+    } else {
+      btnText.textContent = '立即查询';
+      var sp = btn.querySelector('.spinner');
+      if (sp) sp.remove();
+    }
+  }
+
+  function runQuery() {
+    if (loading) return;
+    var value = input.value.trim();
+
+    if (!value) {
+      input.classList.remove('shake');
+      void input.offsetWidth;
+      input.classList.add('shake');
+      setTimeout(function () { input.classList.remove('shake'); }, 450);
+      input.focus();
+      return;
+    }
+
+    setLoading(true);
+
+    setTimeout(function () {
+      var fans, valid, growth;
+
+      if (value.toUpperCase() === 'K52H') {
+        // 与示例截图一致的数据
+        fans = 2403; valid = 1471; growth = 6;
+      } else {
+        var seed = hash(value);
+        fans = 300 + (seed % 48000);
+        valid = Math.floor(fans * (0.5 + (seed % 25) / 100));
+        growth = (seed % 71) - 20;
+      }
+
+      douyinId.textContent = value;
+      fansEl.textContent = fans;
+      validEl.textContent = valid;
+      growthEl.textContent = (growth >= 0 ? '+' : '') + growth;
+      timeEl.textContent = formatTime(new Date());
+
+      resultCard.classList.add('show');
+      timeBar.classList.add('show');
+      setLoading(false);
+    }, 900);
+  }
+
+  btn.addEventListener('click', runQuery);
+  input.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter') runQuery();
+  });
+
+  // 复制抖音号
+  copyBtn.addEventListener('click', function () {
+    var text = douyinId.textContent;
+    function showTip() {
+      copyTip.classList.add('show');
+      setTimeout(function () { copyTip.classList.remove('show'); }, 1400);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(showTip).catch(fallback);
+    } else {
+      fallback();
+    }
+    function fallback() {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); } catch (e) {}
+      document.body.removeChild(ta);
+      showTip();
+    }
+  });
+})();
+</script>
+</body>
+</html>
